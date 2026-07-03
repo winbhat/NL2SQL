@@ -1,0 +1,29 @@
+version: "3.9"
+
+services:
+  qwen-llm:
+    image: ghcr.io/ggml-org/llama.cpp:server
+    command: >
+      -hf Qwen/Qwen2.5-Coder-7B-Instruct-GGUF:Q4_K_M
+      -c 4096
+      -t 8
+      --host 0.0.0.0
+      --port 8080
+    ports:
+      - "8080:8080"
+    volumes:
+      - llama_models:/root/.cache
+
+  nl2sql-app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - QWEN_BASE_URL=http://qwen-llm:8080
+    depends_on:
+      - qwen-llm
+
+volumes:
+  llama_models:
